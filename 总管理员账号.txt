@@ -1,0 +1,19 @@
+超级管理员账号说明
+====================
+
+超级管理员账号在首次启动时自动创建。
+
+配置方式（通过环境变量）：
+  用户名: superadmin（固定）
+  邮  箱: super@learningspace.cn（固定）
+  密  码: Admin@2024通过环境变量 LS_SUPER_ADMIN_PASSWORD 设置
+          未设置时使用开发默认值，生产环境务必设置！
+
+设置示例：
+  export LS_SUPER_ADMIN_PASSWORD=YourSecurePassword123!
+
+或在 .env 文件中：
+  LS_SUPER_ADMIN_PASSWORD=YourSecurePassword123!
+
+⚠️ 请登录后立即修改密码！
+⚠️ 请勿将此文件提交到公开仓库！

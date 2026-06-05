@@ -1,0 +1,40 @@
+# ==================== 通用 ====================
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# ==================== 后端 (Spring Boot) ====================
+learning-space-server/target/
+learning-space-server/.idea/
+learning-space-server/*.iml
+learning-space-server/.classpath
+learning-space-server/.project
+learning-space-server/.settings/
+learning-space-server/.factorypath
+learning-space-server/.apt_generated/
+learning-space-server/.env
+learning-space-server/uploads/
+
+# ==================== 前端 (Vue) ====================
+learning-space-web/node_modules/
+learning-space-web/dist/
+learning-space-web/dist-ssr/
+learning-space-web/*.local
+learning-space-web/.vscode/*
+learning-space-web/.idea/
+learning-space-web/.DS_Store
+learning-space-web/*.tsbuildinfo
+learning-space-web/src/auto-imports.d.ts
+learning-space-web/src/components.d.ts
+
+# ==================== 环境变量（包含密码，绝不提交） ====================
+.env
+.env.local
+.env.docker
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.swp
+*.swo

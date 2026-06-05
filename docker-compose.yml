@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: ls-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LS_DB_PASSWORD}
+      MYSQL_DATABASE: learning_space
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./learning-space-server/src/main/resources/db/migration:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ls-network
+
+  # 后端 API 服务
+  backend:
+    build:
+      context: ./learning-space-server
+      dockerfile: Dockerfile
+    container_name: ls-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      LS_DB_URL: jdbc:mysql://mysql:3306/learning_space?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+      LS_DB_USERNAME: root
+      LS_DB_PASSWORD: ${LS_DB_PASSWORD}
+      LS_JWT_SECRET: ${LS_JWT_SECRET}
+      LS_SUPER_ADMIN_PASSWORD: ${LS_SUPER_ADMIN_PASSWORD}
+      LS_CORS_ORIGIN: ${LS_CORS_ORIGIN:-http://localhost}
+      LS_UPLOAD_PATH: /app/uploads
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - uploads-data:/app/uploads
+    networks:
+      - ls-network
+
+  # 前端 + Nginx 反向代理
+  nginx:
+    build:
+      context: ./learning-space-web
+      dockerfile: Dockerfile
+    container_name: ls-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - uploads-data:/usr/share/nginx/html/uploads:ro
+    networks:
+      - ls-network
+
+volumes:
+  mysql-data:
+  uploads-data:
+
+networks:
+  ls-network:
+    driver: bridge
